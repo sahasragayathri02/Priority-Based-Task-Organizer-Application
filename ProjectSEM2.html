@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Student Task Manager</title>
+
+<style>
+
+body{
+font-family: "Segoe UI";
+background: linear-gradient(135deg,#e9ddff,#ffffff);
+margin:0;
+display:flex;
+justify-content:center;
+align-items:center;
+height:100vh;
+}
+
+/* pages */
+
+.page{
+display:none;
+}
+
+.active{
+display:block;
+}
+
+/* container */
+
+.container{
+background:white;
+padding:35px;
+border-radius:18px;
+width:450px;
+box-shadow:0 10px 30px rgba(0,0,0,0.15);
+text-align:center;
+}
+
+h1{
+color:#7a5cff;
+}
+
+input,select{
+
+padding:10px;
+margin:8px;
+width:70%;
+border-radius:8px;
+border:2px solid #d7c7ff;
+
+}
+
+button{
+
+padding:10px 15px;
+margin:6px;
+border:none;
+border-radius:8px;
+background:#a78bfa;
+color:white;
+font-weight:bold;
+cursor:pointer;
+
+}
+
+button:hover{
+background:#7c5cff;
+}
+
+/* task list */
+
+ul{
+list-style:none;
+padding:0;
+}
+
+li{
+background:#f5f1ff;
+margin:8px 0;
+padding:10px;
+border-radius:8px;
+display:flex;
+justify-content:space-between;
+align-items:center;
+}
+
+.priority-high{
+color:red;
+font-weight:bold;
+}
+
+.priority-medium{
+color:orange;
+font-weight:bold;
+}
+
+.priority-low{
+color:green;
+font-weight:bold;
+}
+
+.delete-btn{
+
+background:#ff6b81;
+border:none;
+padding:5px 10px;
+border-radius:6px;
+color:white;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<!-- LOGIN PAGE -->
+
+<div id="loginPage" class="page active">
+
+<div class="container">
+
+<h1>🌸 Login Page</h1>
+
+<input id="username" placeholder="Username">
+
+<br>
+
+<input id="password" type="password" placeholder="Password">
+
+<br>
+
+<button onclick="login()">Login</button>
+
+</div>
+
+</div>
+
+
+
+<!-- HOME PAGE -->
+
+<div id="homePage" class="page">
+
+<div class="container">
+
+<h1>🌸 Student Task Manager</h1>
+
+<input id="taskInput" placeholder="Enter task">
+
+<br>
+
+<select id="priority">
+
+<option value="High">High Priority</option>
+<option value="Medium">Medium Priority</option>
+<option value="Low">Low Priority</option>
+
+</select>
+
+<br>
+
+<button onclick="addTask()">Add Task</button>
+
+<button onclick="searchTask()">Search</button>
+
+<button onclick="sortTasks()">Sort By Priority</button>
+
+<button onclick="openTasksPage()">View All Tasks</button>
+
+<button onclick="runDSA()">Run DSA Demo</button>
+
+</div>
+
+</div>
+
+
+
+<!-- TASK PAGE -->
+
+<div id="tasksPage" class="page">
+
+<div class="container">
+
+<h1>📋 All Tasks</h1>
+
+<ul id="taskList"></ul>
+
+<button onclick="goBack()">Back</button>
+
+</div>
+
+</div>
+
+
+
+<script>
+
+let currentUser="";
+let tasks=[];
+
+/* LOGIN SYSTEM */
+
+function login(){
+
+let user=document.getElementById("username").value;
+let pass=document.getElementById("password").value;
+
+if(user==="" || pass===""){
+alert("Enter username and password");
+return;
+}
+
+currentUser=user;
+
+let storedTasks=localStorage.getItem("tasks_"+currentUser);
+
+if(storedTasks){
+tasks=JSON.parse(storedTasks);
+}else{
+tasks=[];
+}
+
+document.getElementById("loginPage").classList.remove("active");
+document.getElementById("homePage").classList.add("active");
+
+}
+
+
+/* SAVE DATA */
+
+function saveData(){
+localStorage.setItem("tasks_"+currentUser,JSON.stringify(tasks));
+}
+
+
+/* ADD TASK */
+
+function addTask(){
+
+let text=document.getElementById("taskInput").value;
+let priority=document.getElementById("priority").value;
+
+if(text===""){
+alert("Enter task");
+return;
+}
+
+let task={
+text:text,
+priority:priority
+};
+
+tasks.push(task);
+
+console.log("Task Added:",task);
+
+saveData();
+
+document.getElementById("taskInput").value="";
+
+}
+
+
+/* DISPLAY TASKS */
+
+function displayTasks(){
+
+let list=document.getElementById("taskList");
+
+list.innerHTML="";
+
+tasks.forEach((task,index)=>{
+
+let colorClass="";
+
+if(task.priority==="High") colorClass="priority-high";
+if(task.priority==="Medium") colorClass="priority-medium";
+if(task.priority==="Low") colorClass="priority-low";
+
+let li=document.createElement("li");
+
+li.innerHTML=
+
+task.text +
+
+" (" +
+
+`<span class="${colorClass}">${task.priority}</span>)`
+
++
+
+`<button class="delete-btn" onclick="deleteTask(${index})">Delete</button>`;
+
+list.appendChild(li);
+
+});
+
+}
+
+
+/* DELETE TASK */
+
+function deleteTask(index){
+
+console.log("Deleted:",tasks[index]);
+
+tasks.splice(index,1);
+
+saveData();
+
+displayTasks();
+
+}
+
+
+/* SEARCH TASK */
+
+function searchTask(){
+
+let search=document.getElementById("taskInput").value;
+
+for(let i=0;i<tasks.length;i++){
+
+if(tasks[i].text===search){
+
+alert("Task Found with "+tasks[i].priority+" priority");
+
+console.log("Search Found:",tasks[i]);
+
+return;
+
+}
+
+}
+
+alert("Task not found");
+
+}
+
+
+/* SORT TASKS */
+
+function sortTasks(){
+
+tasks.sort((a,b)=>{
+
+let order={High:1,Medium:2,Low:3};
+
+return order[a.priority]-order[b.priority];
+
+});
+
+console.log("Sorted:",tasks);
+
+saveData();
+
+}
+
+
+/* PAGE NAVIGATION */
+
+function openTasksPage(){
+
+document.getElementById("homePage").classList.remove("active");
+
+document.getElementById("tasksPage").classList.add("active");
+
+displayTasks();
+
+}
+
+function goBack(){
+
+document.getElementById("tasksPage").classList.remove("active");
+
+document.getElementById("homePage").classList.add("active");
+
+}
+
+
+/* DSA DEMO */
+
+function runDSA(){
+
+console.log("----- DSA DEMO -----");
+
+/* STACK */
+
+let stack=[];
+
+stack.push("A");
+stack.push("B");
+stack.push("C");
+
+console.log("Stack push:",stack);
+
+stack.pop();
+
+console.log("Stack pop:",stack);
+
+
+/* QUEUE */
+
+let queue=[];
+
+queue.push("User1");
+queue.push("User2");
+queue.push("User3");
+
+console.log("Queue:",queue);
+
+queue.shift();
+
+console.log("Queue after dequeue:",queue);
+
+
+/* ARRAY */
+
+let arr=[7,3,9,1];
+
+console.log("Array:",arr);
+
+
+/* BUBBLE SORT */
+
+for(let i=0;i<arr.length;i++){
+
+for(let j=0;j<arr.length-i-1;j++){
+
+if(arr[j]>arr[j+1]){
+
+let temp=arr[j];
+arr[j]=arr[j+1];
+arr[j+1]=temp;
+
+}
+
+}
+
+}
+
+console.log("Sorted Array:",arr);
+
+
+/* LINEAR SEARCH */
+
+let target=9;
+
+for(let i=0;i<arr.length;i++){
+
+if(arr[i]===target){
+
+console.log("Search found at index:",i);
+
+}
+
+}
+
+}
+
+</script>
+
+</body>
+
+</html>
